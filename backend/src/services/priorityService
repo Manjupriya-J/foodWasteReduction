@@ -1,0 +1,19 @@
+// src/services/priorityService.js
+const haversine = require('../utils/haversine');
+
+/**
+ * Compute priority: higher = more urgent
+ * priority = 1000 / tLeftMin + 10 / (distKm + 0.5) + 0.05 * Q
+ * tLeftMin >=1
+ */
+function computePriority({ expiryTime, donationLocation, userLocation, servings }) {
+  const now = Date.now();
+  const tLeftMinRaw = (new Date(expiryTime).getTime() - now) / 60000;
+  const tLeftMin = Math.max(1, tLeftMinRaw || 1);
+  const distKm = userLocation ? haversine(userLocation, donationLocation) : 5; // fallback distance
+  const Q = Math.min(200, Math.max(1, servings || 1));
+  const score = 1000 / tLeftMin + 10 / (distKm + 0.5) + 0.05 * Q;
+  return Math.round(score * 100) / 100;
+}
+
+module.exports = { computePriority };
